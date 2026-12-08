@@ -44,6 +44,11 @@
   /* ---------- the model, recomputed in-page ---------- */
   // Same arithmetic the board was built with, so the page can check each row
   // against the number board.json carries instead of trusting it blindly.
+  function diversityMultOf(row) {
+    var min = (model.diversity_min_chains === undefined ? 3 : model.diversity_min_chains);
+    var bonus = (model.diversity_bonus === undefined ? 0.05 : model.diversity_bonus);
+    return (row.chains && row.chains.length >= min) ? 1 + bonus : 1;
+  }
   function impliedOf(row) {
     var m = model;
     var raw = (row.change_7d === null || row.change_7d === undefined) ? 0 : row.change_7d;
@@ -51,7 +56,7 @@
     var growthMult = 1 + (growth / 100) * m.growth_weight;
     var age = (row.age_days === null || row.age_days === undefined) ? m.unknown_age_days : row.age_days;
     var maturity = m.maturity_floor + (Math.min(Math.max(age, 0), m.maturity_days) / m.maturity_days) * m.maturity_range;
-    return Math.max(1, Math.round(row.tvl_usd * m.base_multiple * growthMult * maturity));
+    return Math.max(1, Math.round(row.tvl_usd * m.base_multiple * growthMult * maturity * diversityMultOf(row)));
   }
   function growthMultOf(row) {
     var raw = (row.change_7d === null || row.change_7d === undefined) ? 0 : row.change_7d;
@@ -148,7 +153,8 @@
     formulaEl.textContent =
       'implied = round( tvl_usd × ' + model.base_multiple +
       ' × (1 + clamp(change_7d, ' + model.growth_floor + ', ' + model.growth_cap + ') / 100 × ' + model.growth_weight + ')' +
-      ' × (' + model.maturity_floor + ' + min(age_days, ' + model.maturity_days + ') / ' + model.maturity_days + ' × ' + model.maturity_range + ') )';
+      ' × (' + model.maturity_floor + ' + min(age_days, ' + model.maturity_days + ') / ' + model.maturity_days + ' × ' + model.maturity_range + ')' +
+      ' × ' + (1 + model.diversity_bonus) + ' when on ' + model.diversity_min_chains + ' or more chains, else 1 )';
   }
   document.getElementById('model-note').textContent =
     'Unlisted age counts as ' + model.unknown_age_days + ' days. Growth is clamped to ' + model.growth_floor +
@@ -308,6 +314,7 @@
       ['Age with no token', fmtAge(row.age_days)],
       ['Growth multiplier', (row.growth_multiplier !== undefined ? row.growth_multiplier : growthMultOf(row)).toFixed(4)],
       ['Maturity multiplier', (row.maturity_multiplier !== undefined ? row.maturity_multiplier : maturityMultOf(row)).toFixed(4)],
+      ['Diversity multiplier', (row.diversity_multiplier !== undefined ? row.diversity_multiplier : diversityMultOf(row)).toFixed(4)],
       ['Implied value', fmtUsd(row.implied_value_usd)]
     ];
     pairs.forEach(function (p) {
