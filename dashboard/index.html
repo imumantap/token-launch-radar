@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <span class="radar-dot" aria-hidden="true"></span>
+      <div>
+        <h1>TOKEN LAUNCH RADAR</h1>
+        <p class="tagline">Pre-token protocols, ranked by what their token would be worth if their record stayed as it is.</p>
+      </div>
+    </div>
+    <p class="snapshot-line" id="snapshot-line">Loading snapshot…</p>
+  </div>
+  <div class="stats" id="stats" aria-label="Snapshot statistics">
+    <div class="stat"><span class="stat-num" id="stat-watchlist">–</span><span class="stat-label">Watchlist protocols</span></div>
+    <div class="stat"><span class="stat-num" id="stat-board">–</span><span class="stat-label">Board rows ranked</span></div>
+    <div class="stat"><span class="stat-num" id="stat-early">–</span><span class="stat-label">Early rows below floor</span></div>
+    <div class="stat"><span class="stat-num" id="stat-live">–</span><span class="stat-label">Live tokens set aside</span></div>
+    <div class="stat"><span class="stat-num" id="stat-floor">–</span><span class="stat-label">Watchlist floor (TVL)</span></div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="panel filters" aria-label="Filter the board">
+    <div class="field">
+      <label for="q">Search</label>
+      <input type="search" id="q" placeholder="Name, slug, category or chain…" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category"><option value="all">All categories</option></select>
+    </div>
+    <div class="field">
+      <label for="chain">Chain</label>
+      <select id="chain"><option value="all">All chains</option></select>
+    </div>
+    <div class="field">
+      <span class="field-label" id="status-label">Token status</span>
+      <div class="tabs" role="group" aria-labelledby="status-label">
+        <button type="button" id="tab-pre" aria-pressed="true">Pre-token only</button>
+        <button type="button" id="tab-all" aria-pressed="false">All</button>
+        <button type="button" id="tab-live" aria-pressed="false">Live only</button>
+      </div>
+    </div>
+    <p class="count" id="count" role="status"></p>
+  </section>
+
+  <div class="layout">
+    <div class="board-col">
+      <section class="panel" id="board-section" aria-label="Ranked board">
+        <div class="panel-head">
+          <h2>Ranked board</h2>
+          <p class="hint">Click a column header to sort. Click a row for its model and farm plan.</p>
+        </div>
+        <div class="table-wrap">
+          <table id="board-table">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" data-sort="rank">Rank <span class="arrow" data-arrow="rank"></span></button></th>
+                <th scope="col"><button type="button" data-sort="name">Protocol <span class="arrow" data-arrow="name"></span></button></th>
+                <th scope="col"><button type="button" data-sort="category">Category <span class="arrow" data-arrow="category"></span></button></th>
+                <th scope="col">Chains</th>
+                <th scope="col"><button type="button" data-sort="tvl">TVL <span class="arrow" data-arrow="tvl"></span></button></th>
+                <th scope="col"><button type="button" data-sort="growth">7d % <span class="arrow" data-arrow="growth"></span></button></th>
+                <th scope="col"><button type="button" data-sort="age">Age <span class="arrow" data-arrow="age"></span></button></th>
+                <th scope="col"><button type="button" data-sort="implied">Implied value <span class="arrow" data-arrow="implied"></span></button></th>
+              </tr>
+            </thead>
+            <tbody id="board-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="board-empty" hidden>No protocol matches these filters. Clear the search or pick another category or chain.</p>
+      </section>
+
+      <section class="panel" id="live-section" aria-label="Live tokens" hidden>
+        <div class="panel-head">
+          <h2>Live tokens</h2>
+          <p class="hint">Already trading — not a ranking. Market cap is the market's own number, never an implied value.</p>
+        </div>
+        <div class="table-wrap">
+          <table id="live-table">
+            <thead>
+              <tr>
+                <th scope="col">Protocol</th>
+                <th scope="col">Category</th>
+                <th scope="col">Chains</th>
+                <th scope="col">TVL</th>
+                <th scope="col">7d %</th>
+                <th scope="col">Market cap (real)</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="live-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="live-empty" hidden>No live token matches these filters.</p>
+      </section>
+    </div>
+
+    <aside class="panel detail" id="detail" aria-label="Protocol detail" aria-live="polite">
+      <div class="detail-empty" id="detail-empty">
+        <h2>Protocol detail</h2>
+        <p>Select a row on the board to see its full numbers, the model's arithmetic for that row, and a farm plan with costs and times.</p>
+      </div>
+      <div id="detail-body" hidden></div>
+    </aside>
+  </div>
+
+  <section class="panel model" id="model-panel" aria-label="How the model works">
+    <h2>How implied value is computed</h2>
+    <p class="formula" id="formula">Loading model…</p>
+    <p id="model-note"></p>
+    <p class="muted">TVL, seven-day growth and age come from the snapshot alone. Age is the time since the protocol was first listed — the best record of how long it has run with no token on record. No protocol name is special-cased: one function scores every row.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><strong>Method.</strong> The watchlist is the floor, never the ceiling: every protocol with at least the floor TVL and no token on record is ranked, plus the early pre-token protocols below the floor with the most TVL. Protocols whose token already trades are set aside in the Live tokens table with their real market cap.</p>
+  <p><strong>Disclaimer.</strong> Implied value is this entry's own model claim, not a prediction and not a price. It says what a token would be worth if the protocol's record stayed as it is — not whether or when a token is issued. Farm plans are generic steps derived in this page from each row's own category, chains, TVL and age; the full per-protocol plan lives in board.json. Nothing here is financial advice.</p>
+  <p class="muted" id="foot-source"></p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
